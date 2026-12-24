@@ -42,7 +42,7 @@ The tests need Node.js (CI uses version 22) and no packages. To rebuild `data/ho
 - Hourly output: PVWatts Calculator, National Laboratory of the Rockies (formerly NREL), https://pvwatts.nlr.gov/, licensed CC BY 4.0
 - Peak hours and capacity price: PJM summer peak reports and the 2028/2029 auction report
 
-The solar data comes from work Sean Pesin did in a Duke course on energy technology (ENV 631) in spring 2026. Sean and Claude built this together to answer a new question. The course assignment isn't included.
+This started in a Duke course on energy technology (ENV 631) in spring 2026. Sean Pesin and Claude built it together to answer a new question. The course assignment isn't included.
 
 ## License
 
