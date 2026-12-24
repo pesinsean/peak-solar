@@ -29,6 +29,8 @@ node tests/solar.test.js
 
 The tests need Node.js (CI uses version 22) and no packages. To rebuild `data/hourly.csv` with `prepare.py`, run `pip install -r requirements-prepare.txt` first.
 
+CI also checks the JavaScript with ESLint. To do the same, run `npm ci` and then `npm run lint`.
+
 ## Assumptions and limits
 
 - Panels are tilted 40 degrees, with PVWatts default losses, in a typical weather year.
