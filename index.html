@@ -1,53 +1,417 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Solar at the peak hour</title>
-<meta name="description" content="South- and west-facing solar panels compared at the hours when the grid needs power most.">
-<meta name="claude:search" content="Interactive comparison of south-facing and west-facing solar panels in Durham, North Carolina. A slider turns panels from south to west and shows yearly output, output from 5 to 6 pm in summer, and yearly value per kilowatt. Teal first screen with a chart of an average summer day.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#08191a);--ink:light-dark(#06282a,#e6f5f3);--mut:light-dark(#44605f,#9dbab7);--line:light-dark(#cfdfdd,#23403f);--hero:light-dark(#3fd0bd,#0d4a45);--south:light-dark(#b86a00,#ffb84d);--west:light-dark(#c2185b,#ff80ab);--mix:light-dark(#06282a,#e6f5f3);--band:light-dark(#d9f5f0,#12393a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1200px;margin:auto;padding-inline:clamp(16px,4vw,48px)}h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}h1{font-size:clamp(32px,5vw,56px);max-width:16em}h2{font-size:clamp(25px,3.1vw,35px)}
-p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--west);outline-offset:2px}
-header{background:var(--hero);padding-block:clamp(30px,5vw,54px)}.kick{font-weight:600;margin-bottom:14px}.sub{font-size:clamp(18px,2vw,21px);margin-top:16px}
-section{padding-block:clamp(40px,5.5vw,70px)}section+section{border-top:1px solid var(--line)}
-.g{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,64px)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}.st{display:grid;gap:14px;align-content:start}ul{margin:0;padding-left:21px;display:grid;gap:10px;max-width:70ch}
-label{display:flex;justify-content:space-between;gap:12px;font-weight:600}output{flex:none;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--west);display:block}.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--mut)}
-svg{display:block;width:100%;height:320px}svg text{font:15px Figtree,sans-serif;fill:var(--mut)}
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}.res b{display:block;font-weight:800;font-size:clamp(23px,2.9vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}.res span{font-size:15px;line-height:1.35;display:block;margin-top:4px}
-.big{font-size:clamp(19px,2.2vw,24px);font-weight:800;line-height:1.3}.note{font-size:15px;color:var(--mut)}footer{background:light-dark(#06282a,#041011);color:#e6f5f3;padding-block:40px}footer li,footer p{font-size:15px}
-@media(max-width:860px){.g,.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.res{grid-template-columns:1fr 1fr;gap:16px}.res>:first-child{grid-column:1/-1}svg{height:270px}}
-</style></head><body>
-<header><div class="w"><p class="kick">Which way should solar panels face to help at the peak?</p><h1>West-facing panels make 24% less power, but 84% more at the peak hour</h1>
-<p class="sub">Most solar panels face south to make the most power. But since 2023, 17 of the 20 highest-demand hours in PJM, the largest U.S. power market, came between 5 and 6 pm.</p></div></header>
-<main>
-<section><div class="w g"><div class="st"><h2>Turn the panels</h2><p>Slide to move panels from a south-facing roof to a west-facing one. All figures are for 1 kilowatt of panels, or two to three panels, in Durham, North Carolina.</p>
-<div><label for="w"><span>Panels facing west</span><output id="ow"></output></label><input type="range" id="w" min="0" max="100" step="5"><div class="ends"><span>All south</span><span>All west</span></div></div>
-<div><label for="p"><span>Value of each kilowatt-hour</span><output id="op"></output></label><input type="range" id="p" min="2" max="20" step="0.5"></div></div>
-<div><p class="note">Average summer output, in watts</p><svg id="day" role="img" aria-label="Line chart: average summer output by clock hour for south-facing, west-facing and mixed panels"></svg>
-<div class="res" aria-live="polite"><div><b id="r1"></b><span>kilowatt-hours a year</span></div><div><b id="r2"></b><span>watts, 5 to 6 pm in summer</span></div><div><b id="r3"></b><span>value a year</span></div></div></div></div></section>
-<section><div class="w two"><div class="st"><h2>So is west worth it?</h2><p class="big" id="say" aria-live="polite"></p><p>The value counts two things: the power itself, and a lower capacity charge for a large customer whose panels are running during PJM's five peak hours. The capacity part uses the $333.44 per megawatt-day price that summer 2026 locks in.</p><p>So south still wins for anyone paying normal retail prices. West makes more sense where daytime power is cheap and late afternoon power isn't.</p></div>
-<div class="st"><h2>What this leaves out</h2><ul>
-<li>These are averages for a typical weather year. Peak days are usually hot and often sunny, so real output on those days could be higher.</li>
-<li>Durham isn't in PJM. It stands in for a mid-Atlantic location, because the course work used Durham.</li>
-<li>The panels are tilted 40 degrees. Flatter roofs would show a smaller difference.</li>
-<li>Prices that change by the hour aren't included. They'd help west-facing panels.</li><li>PJM applies adjustment factors to the capacity charge that aren't included.</li></ul></div></div></section>
-</main>
-<footer><div class="w two"><div class="st"><h2>About this project</h2><p>The solar data comes from work Sean Pesin did in a Duke course on energy technology (ENV 631) in spring 2026. Sean and Claude built this page together to answer a new question. The course assignment isn't included.</p><p><a href="https://github.com/pesinsean/peak-solar">Code and data on GitHub</a><br><a href="https://claude.ai/artifact/MwC8mziKsFpnYRso3mtHgP">Sean's energy portfolio</a></p></div>
-<div class="st"><h2>Sources</h2><ul><li>Hourly solar output: <a href="https://pvwatts.nlr.gov/">PVWatts Calculator</a>, National Laboratory of the Rockies (formerly NREL), CC BY 4.0. 40 degree tilt, default losses.</li><li>Peak hours: <a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2026-peaks-and-5cps.pdf">PJM summer peak reports</a>, 2019 to 2026</li><li>Capacity price: <a href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf">PJM auction report</a>, 2027/2028 delivery year</li></ul></div></div></footer>
-<script src="solar.js"></script>
-<script>{
-const $=i=>document.getElementById(i),S=Solar;let s={w:0,p:10};const D=S.DATA.summer;
-const day=()=>{const e=$('day'),W=e.clientWidth,H=e.clientHeight;if(!W)return;const l=44,r=12,t=26,b=30,h0=6,h1=21,mx=500,X=h=>l+(h-h0)/(h1-h0)*(W-l-r),Y=v=>t+(1-v/mx)*(H-t-b);e.setAttribute('viewBox',`0 0 ${W} ${H}`);
-let o=`<rect x="${X(17)}" y="${t}" width="${X(18)-X(17)}" height="${H-t-b}" style="fill:var(--band)"/>`;o+=`<text x="${X(17.5)}" y="${t-4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">5 to 6 pm</text>`;for(const v of[0,250,500])o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${l-7}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
-for(const h of W<480?[8,12,16,20]:[6,8,10,12,14,16,18,20])o+=`<text x="${X(h)}" y="${H-8}" text-anchor="middle">${h===12?'noon':h<12?h+' am':h-12+' pm'}</text>`;
-const line=(f,c,w,d)=>{let q='';for(let h=h0;h<h1;h++)q+=`${X(h+.5)},${Y(f(h))} `;o+=`<polyline points="${q}" style="fill:none;stroke:var(${c});stroke-width:${w};stroke-linejoin:round${d?';stroke-dasharray:'+d:''}"/>`},w=s.w/100;
-line(h=>D.south[h],'--south',s.w===0?5:2.5);line(h=>D.west[h],'--west',s.w===100?5:2.5);if(s.w>0&&s.w<100)line(h=>(1-w)*D.south[h]+w*D.west[h],'--mix',5);
-o+=`<text x="${X(10.2)}" y="${Y(D.south[10])-6}" text-anchor="end" style="fill:var(--south);font-weight:600">South</text><text x="${X(18.7)}" y="${Y(D.west[18])-4}" style="fill:var(--west);font-weight:600">West</text>`;e.innerHTML=o};
-const show=()=>{$('w').value=s.w;$('p').value=s.p;$('ow').textContent=s.w+'%';$('op').textContent=(+s.p).toFixed(1).replace('.0','')+'¢';const r=S.result(s.w/100,s.p/100),a=S.result(0,s.p/100),b=S.result(1,s.p/100);$('r1').textContent=Math.round(r.year).toLocaleString('en-US');$('r2').textContent=Math.round(r.five);$('r3').textContent='$'+Math.round(r.total);
-const d=b.total-a.total,t=(S.tiePrice()*100).toFixed(1).replace('.0','');$('say').textContent=`At ${$('op').textContent} per kilowatt-hour, ${Math.abs(d)<.5?'south and west are worth the same':(d<0?'south':'west')+'-facing panels are worth $'+Math.round(Math.abs(d))+' more a year per kilowatt'}. West only wins below about ${t}¢.`;day();try{localStorage.setItem('sol1',JSON.stringify(s))}catch{}};
-for(const k of['w','p'])$(k).addEventListener('input',e=>{s[k]=+e.target.value;show()});
-const go=d=>{let x=d&&typeof d.w==='number'?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('sol1'))}catch{}if(x&&x.w>=0&&x.w<=100&&x.p>=2&&x.p<=20)s={w:x.w,p:x.p};show()},h=window.claude?.hot;h?.snapshot?.(()=>s);h?.ready?h.ready(go):go(h?.data);
-const ro=new ResizeObserver(day);ro.observe($('day'));
-}</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Solar at the peak hour</title>
+    <meta
+      name="description"
+      content="South- and west-facing solar panels compared at the hours when the grid needs power most."
+    />
+    <meta
+      name="claude:search"
+      content="Interactive comparison of south-facing and west-facing solar panels in Durham, North Carolina. A slider turns panels from south to west and shows yearly output, output from 5 to 6 pm in summer, and yearly value per kilowatt. Teal first screen with a chart of an average summer day."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #08191a);
+        --ink: light-dark(#06282a, #e6f5f3);
+        --mut: light-dark(#44605f, #9dbab7);
+        --line: light-dark(#cfdfdd, #23403f);
+        --hero: light-dark(#3fd0bd, #0d4a45);
+        --south: light-dark(#b86a00, #ffb84d);
+        --west: light-dark(#c2185b, #ff80ab);
+        --mix: light-dark(#06282a, #e6f5f3);
+        --band: light-dark(#d9f5f0, #12393a);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 Figtree,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .w {
+        max-width: 1200px;
+        margin: auto;
+        padding-inline: clamp(16px, 4vw, 48px);
+      }
+      h1,
+      h2 {
+        font-weight: 800;
+        line-height: 1.1;
+        margin: 0;
+        text-wrap: balance;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 56px);
+        max-width: 16em;
+      }
+      h2 {
+        font-size: clamp(25px, 3.1vw, 35px);
+      }
+      p {
+        margin: 0;
+        max-width: 66ch;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--west);
+        outline-offset: 2px;
+      }
+      header {
+        background: var(--hero);
+        padding-block: clamp(30px, 5vw, 54px);
+      }
+      .kick {
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .sub {
+        font-size: clamp(18px, 2vw, 21px);
+        margin-top: 16px;
+      }
+      section {
+        padding-block: clamp(40px, 5.5vw, 70px);
+      }
+      section + section {
+        border-top: 1px solid var(--line);
+      }
+      .g {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        gap: clamp(28px, 5vw, 64px);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(28px, 5vw, 64px);
+      }
+      .st {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      ul {
+        margin: 0;
+        padding-left: 21px;
+        display: grid;
+        gap: 10px;
+        max-width: 70ch;
+      }
+      label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 600;
+      }
+      output {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type='range'] {
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        accent-color: var(--west);
+        display: block;
+      }
+      .ends {
+        display: flex;
+        justify-content: space-between;
+        font-size: 15px;
+        color: var(--mut);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: 320px;
+      }
+      svg text {
+        font:
+          15px Figtree,
+          sans-serif;
+        fill: var(--mut);
+      }
+      .res {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+      }
+      .res b {
+        display: block;
+        font-weight: 800;
+        font-size: clamp(23px, 2.9vw, 34px);
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+      .res span {
+        font-size: 15px;
+        line-height: 1.35;
+        display: block;
+        margin-top: 4px;
+      }
+      .big {
+        font-size: clamp(19px, 2.2vw, 24px);
+        font-weight: 800;
+        line-height: 1.3;
+      }
+      .note {
+        font-size: 15px;
+        color: var(--mut);
+      }
+      footer {
+        background: light-dark(#06282a, #041011);
+        color: #e6f5f3;
+        padding-block: 40px;
+      }
+      footer li,
+      footer p {
+        font-size: 15px;
+      }
+      @media (max-width: 860px) {
+        .g,
+        .two {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 480px) {
+        .res {
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+        .res > :first-child {
+          grid-column: 1/-1;
+        }
+        svg {
+          height: 270px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="w">
+        <p class="kick">Which way should solar panels face to help at the peak?</p>
+        <h1>West-facing panels make 24% less power, but 84% more at the peak hour</h1>
+        <p class="sub">
+          Most solar panels face south to make the most power. But since 2023, 17 of the 20 highest-demand
+          hours in PJM, the largest U.S. power market, came between 5 and 6 pm.
+        </p>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="w g">
+          <div class="st">
+            <h2>Turn the panels</h2>
+            <p>
+              Slide to move panels from a south-facing roof to a west-facing one. All figures are for 1
+              kilowatt of panels, or two to three panels, in Durham, North Carolina.
+            </p>
+            <div>
+              <label for="w"><span>Panels facing west</span><output id="ow"></output></label
+              ><input type="range" id="w" min="0" max="100" step="5" />
+              <div class="ends"><span>All south</span><span>All west</span></div>
+            </div>
+            <div>
+              <label for="p"><span>Value of each kilowatt-hour</span><output id="op"></output></label
+              ><input type="range" id="p" min="2" max="20" step="0.5" />
+            </div>
+          </div>
+          <div>
+            <p class="note">Average summer output, in watts</p>
+            <svg
+              id="day"
+              role="img"
+              aria-label="Line chart: average summer output by clock hour for south-facing, west-facing and mixed panels"
+            ></svg>
+            <div class="res" aria-live="polite">
+              <div><b id="r1"></b><span>kilowatt-hours a year</span></div>
+              <div><b id="r2"></b><span>watts, 5 to 6 pm in summer</span></div>
+              <div><b id="r3"></b><span>value a year</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="w two">
+          <div class="st">
+            <h2>So is west worth it?</h2>
+            <p class="big" id="say" aria-live="polite"></p>
+            <p>
+              The value counts two things: the power itself, and a lower capacity charge for a large customer
+              whose panels are running during PJM's five peak hours. The capacity part uses the $333.44 per
+              megawatt-day price that summer 2026 locks in.
+            </p>
+            <p>
+              So south still wins for anyone paying normal retail prices. West makes more sense where daytime
+              power is cheap and late afternoon power isn't.
+            </p>
+          </div>
+          <div class="st">
+            <h2>What this leaves out</h2>
+            <ul>
+              <li>
+                These are averages for a typical weather year. Peak days are usually hot and often sunny, so
+                real output on those days could be higher.
+              </li>
+              <li>
+                Durham isn't in PJM. It stands in for a mid-Atlantic location, because the course work used
+                Durham.
+              </li>
+              <li>The panels are tilted 40 degrees. Flatter roofs would show a smaller difference.</li>
+              <li>Prices that change by the hour aren't included. They'd help west-facing panels.</li>
+              <li>PJM applies adjustment factors to the capacity charge that aren't included.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="w two">
+        <div class="st">
+          <h2>About this project</h2>
+          <p>
+            The solar data comes from work Sean Pesin did in a Duke course on energy technology (ENV 631) in
+            spring 2026. Sean and Claude built this page together to answer a new question. The course
+            assignment isn't included.
+          </p>
+          <p>
+            <a href="https://github.com/pesinsean/peak-solar">Code and data on GitHub</a><br /><a
+              href="https://claude.ai/artifact/MwC8mziKsFpnYRso3mtHgP"
+              >Sean's energy portfolio</a
+            >
+          </p>
+        </div>
+        <div class="st">
+          <h2>Sources</h2>
+          <ul>
+            <li>
+              Hourly solar output: <a href="https://pvwatts.nlr.gov/">PVWatts Calculator</a>, National
+              Laboratory of the Rockies (formerly NREL), CC BY 4.0. 40 degree tilt, default losses.
+            </li>
+            <li>
+              Peak hours:
+              <a
+                href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2026-peaks-and-5cps.pdf"
+                >PJM summer peak reports</a
+              >, 2019 to 2026
+            </li>
+            <li>
+              Capacity price:
+              <a
+                href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf"
+                >PJM auction report</a
+              >, 2027/2028 delivery year
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <script src="solar.js"></script>
+    <script>
+      {
+        const $ = (i) => document.getElementById(i),
+          S = Solar;
+        let s = { w: 0, p: 10 };
+        const D = S.DATA.summer;
+        const day = () => {
+          const e = $('day'),
+            W = e.clientWidth,
+            H = e.clientHeight;
+          if (!W) return;
+          const l = 44,
+            r = 12,
+            t = 26,
+            b = 30,
+            h0 = 6,
+            h1 = 21,
+            mx = 500,
+            X = (h) => l + ((h - h0) / (h1 - h0)) * (W - l - r),
+            Y = (v) => t + (1 - v / mx) * (H - t - b);
+          e.setAttribute('viewBox', `0 0 ${W} ${H}`);
+          let o = `<rect x="${X(17)}" y="${t}" width="${X(18) - X(17)}" height="${H - t - b}" style="fill:var(--band)"/>`;
+          o += `<text x="${X(17.5)}" y="${t - 4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">5 to 6 pm</text>`;
+          for (const v of [0, 250, 500])
+            o += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${l - 7}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+          for (const h of W < 480 ? [8, 12, 16, 20] : [6, 8, 10, 12, 14, 16, 18, 20])
+            o += `<text x="${X(h)}" y="${H - 8}" text-anchor="middle">${h === 12 ? 'noon' : h < 12 ? h + ' am' : h - 12 + ' pm'}</text>`;
+          const line = (f, c, w, d) => {
+              let q = '';
+              for (let h = h0; h < h1; h++) q += `${X(h + 0.5)},${Y(f(h))} `;
+              o += `<polyline points="${q}" style="fill:none;stroke:var(${c});stroke-width:${w};stroke-linejoin:round${d ? ';stroke-dasharray:' + d : ''}"/>`;
+            },
+            w = s.w / 100;
+          line((h) => D.south[h], '--south', s.w === 0 ? 5 : 2.5);
+          line((h) => D.west[h], '--west', s.w === 100 ? 5 : 2.5);
+          if (s.w > 0 && s.w < 100) line((h) => (1 - w) * D.south[h] + w * D.west[h], '--mix', 5);
+          o += `<text x="${X(10.2)}" y="${Y(D.south[10]) - 6}" text-anchor="end" style="fill:var(--south);font-weight:600">South</text><text x="${X(18.7)}" y="${Y(D.west[18]) - 4}" style="fill:var(--west);font-weight:600">West</text>`;
+          e.innerHTML = o;
+        };
+        const show = () => {
+          $('w').value = s.w;
+          $('p').value = s.p;
+          $('ow').textContent = s.w + '%';
+          $('op').textContent = (+s.p).toFixed(1).replace('.0', '') + '¢';
+          const r = S.result(s.w / 100, s.p / 100),
+            a = S.result(0, s.p / 100),
+            b = S.result(1, s.p / 100);
+          $('r1').textContent = Math.round(r.year).toLocaleString('en-US');
+          $('r2').textContent = Math.round(r.five);
+          $('r3').textContent = '$' + Math.round(r.total);
+          const d = b.total - a.total,
+            t = (S.tiePrice() * 100).toFixed(1).replace('.0', '');
+          $('say').textContent =
+            `At ${$('op').textContent} per kilowatt-hour, ${Math.abs(d) < 0.5 ? 'south and west are worth the same' : (d < 0 ? 'south' : 'west') + '-facing panels are worth $' + Math.round(Math.abs(d)) + ' more a year per kilowatt'}. West only wins below about ${t}¢.`;
+          day();
+          try {
+            localStorage.setItem('sol1', JSON.stringify(s));
+          } catch {}
+        };
+        for (const k of ['w', 'p'])
+          $(k).addEventListener('input', (e) => {
+            s[k] = +e.target.value;
+            show();
+          });
+        const go = (d) => {
+            let x = d && typeof d.w === 'number' ? d : null;
+            if (!x)
+              try {
+                x = JSON.parse(localStorage.getItem('sol1'));
+              } catch {}
+            if (x && x.w >= 0 && x.w <= 100 && x.p >= 2 && x.p <= 20) s = { w: x.w, p: x.p };
+            show();
+          },
+          h = window.claude?.hot;
+        h?.snapshot?.(() => s);
+        h?.ready ? h.ready(go) : go(h?.data);
+        const ro = new ResizeObserver(day);
+        ro.observe($('day'));
+      }
+    </script>
+  </body>
+</html>
