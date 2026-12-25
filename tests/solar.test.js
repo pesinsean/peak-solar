@@ -29,4 +29,8 @@ t('no output at night', () => {
   for (const k of ['south', 'west'])
     for (const h of [0, 1, 2, 3, 4, 22, 23]) assert.equal(S.DATA.summer[k][h], 0);
 });
+t('west makes 52% more than south from 3 to 7 pm in summer, near the 49% Pecan Street measured in Austin', () => {
+  const sum = (k) => [15, 16, 17, 18].reduce((a, h) => a + S.DATA.summer[k][h], 0);
+  near(sum('west') / sum('south'), 1.52, 0.005);
+});
 console.log(n + ' checks passed');
